@@ -1,122 +1,65 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useCallback, useRef, useState } from 'react';
+import type { NoticeType, TabName } from './api/types';
+import Notice from './components/Notice';
+import HomePage from './pages/HomePage';
+import OperationPage from './pages/OperationPage';
+import PaymentsPage from './pages/PaymentsPage';
+import PeriodPage from './pages/PeriodPage';
 
-function App() {
-  const [count, setCount] = useState(0)
+const TABS: Array<{ id: TabName; label: string }> = [
+  { id: 'home', label: 'Головна' },
+  { id: 'operation', label: 'Операція' },
+  { id: 'payments', label: 'Платежі' },
+  { id: 'period', label: 'Параметри' },
+];
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+interface NoticeState {
+  text: string;
+  type: NoticeType;
 }
 
-export default App
+export default function App() {
+  const [tab, setTab] = useState<TabName>('home');
+  const [notice, setNotice] = useState<NoticeState | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+
+  const notify = useCallback((text: string, type: NoticeType = 'error') => {
+    setNotice({ text, type });
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setNotice(null), 6000);
+  }, []);
+
+  const goHome = useCallback(() => setTab('home'), []);
+  const goOperation = useCallback(() => setTab('operation'), []);
+  const goPeriod = useCallback(() => setTab('period'), []);
+
+  return (
+      <>
+        <header>
+          <h1>StudBudget</h1>
+          <nav>
+            {TABS.map((t) => (
+                <button
+                    key={t.id}
+                    type="button"
+                    className={`tab${tab === t.id ? ' active' : ''}`}
+                    onClick={() => setTab(t.id)}
+                >
+                  {t.label}
+                </button>
+            ))}
+          </nav>
+        </header>
+
+        <main>
+          {notice && <Notice text={notice.text} type={notice.type} />}
+          {tab === 'home' && (
+              <HomePage notify={notify} onNeedSettings={goPeriod} onAdd={goOperation} />
+          )}
+          {tab === 'operation' && <OperationPage notify={notify} onDone={goHome} />}
+          {tab === 'payments' && <PaymentsPage notify={notify} />}
+          {tab === 'period' && <PeriodPage notify={notify} onDone={goHome} />}
+        </main>
+      </>
+  );
+}
