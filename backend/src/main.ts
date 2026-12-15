@@ -1,6 +1,6 @@
 import { createApp } from './app';
 import { connectDb } from './config/db';
-import {categoryService} from "./services/category.servise";
+import {categoryService} from "./services/category.service";
 
 async function bootstrap(): Promise<void> {
     await connectDb();
@@ -14,3 +14,10 @@ bootstrap().catch((err) => {
     console.error('Не вдалося запустити застосунок:', err);
     process.exit(1);
 });
+
+
+
+
+
+
+

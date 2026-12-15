@@ -10,8 +10,14 @@ export const periodRepository = {
     save(data: PeriodData) {
         return PeriodModel.findOneAndUpdate(
             { key: 'main' },
-            { $set: data },
-            { upsert: true, new: true },
+            {
+                $set: data,
+                $setOnInsert: { key: 'main' },
+            },
+            {
+                returnDocument: 'after',
+                upsert: true,
+            },
         ).lean();
     },
 };

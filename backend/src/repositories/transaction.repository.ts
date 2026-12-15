@@ -51,6 +51,8 @@ export const transactionRepository = {
                 },
             },
         ]);
-        return rows[0] ?? { income: 0, expense: 0, spentToday: 0 };
+        if (!rows[0]) return { income: 0, expense: 0, spentToday: 0 };
+        const { income, expense, spentToday } = rows[0];
+        return { income, expense, spentToday };
     },
 };
