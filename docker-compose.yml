@@ -1,18 +1,17 @@
 services:
-  db:
-    image: mysql:8.4
-    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+  backend:
+    build: ./backend
+    env_file: ./backend/.env
     environment:
-      MYSQL_ROOT_PASSWORD: rootpass
-      MYSQL_DATABASE: studbudget
-      MYSQL_USER: rostik
-      MYSQL_PASSWORD: rostik
-      TZ: Europe/Kyiv
+      PORT: "3000"
+      CORS_ORIGIN: http://localhost:8080
     ports:
-      - "3307:3306"
-    volumes:
-      - db_data:/var/lib/mysql
-      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - "3000:3000"
+    restart: unless-stopped
 
-volumes:
-  db_data:
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
